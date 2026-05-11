@@ -1,0 +1,45 @@
+#include <Wire.h>
+#include <Adafruit_LiquidCrystal.h>
+
+// LCD init
+Adafruit_LiquidCrystal lcd(0);
+
+int relayPin = 7;
+int sensorPin = A0;
+
+int threshold = 500; // adjust this
+
+void setup() {
+  pinMode(relayPin, OUTPUT);
+
+  lcd.begin(16, 2);
+  lcd.setBacklight(1);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  int moisture = analogRead(sensorPin);
+
+  Serial.println(moisture);
+
+  // LCD display
+  lcd.setCursor(0, 0);
+  lcd.print("Moisture:");
+  lcd.print(moisture);
+  lcd.print("   ");
+
+  if (moisture < threshold) {
+    digitalWrite(relayPin, HIGH); // Pump ON
+
+    lcd.setCursor(0, 1);
+    lcd.print("Pump: ON ");
+  } else {
+    digitalWrite(relayPin, LOW); // Pump OFF
+
+    lcd.setCursor(0, 1);
+    lcd.print("Pump: OFF");
+  }
+
+  delay(1000);
+}
